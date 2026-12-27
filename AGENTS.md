@@ -2,9 +2,9 @@
 
 ## Project
 
-`@tokioapp/adblock` is a content blocker for Electron. It applies uBlock Origin's filter lists inside an Electron session: network filters, cosmetic and procedural cosmetic filters, scriptlet injection and redirect resources. It is written from scratch (clean-room), MIT-licensed, ESM only, and has no runtime dependency. It will be published to npm as `@tokioapp/adblock`; repository `tokio-app/adblock`.
+`@tokioapp/adblock` is a content blocker for Electron. It applies uBlock Origin's filter lists inside an Electron session: network filters, cosmetic and procedural cosmetic filters, scriptlet injection and redirect resources. It is written from scratch (clean-room), MIT-licensed, ESM only, and has no runtime dependency. Published to npm as `@tokioapp/adblock`; repository `tokio-app/adblock`.
 
-It will replace Ghostery's MPL-2.0 blocker in Tokio, the Electron app at `../tokio`, whose YouTube Music player needs ad blocking. That player is the first consumer and the first real-world test, but the engine handles every rule uBlock Origin's lists contain, not only YouTube's (the user's call). The swap is a separate change in the Tokio repo, not here.
+Tokio, the Electron app at `../tokio`, uses it in its YouTube Music player, but the engine handles every rule uBlock Origin's lists contain, not only YouTube's (the user's call).
 
 Stack: Node >= 24, TypeScript 7, Vitest (on Vite 7) with jsdom, esbuild for the preload, Yarn 1. The host app runs Electron 35 or later (`session.registerPreloadScript`); `electron` is a peer dependency, used for its types only (the user's call).
 
@@ -23,7 +23,7 @@ yarn bench             # build the engine from lists/ and print its times, heap 
 yarn smoke [url]       # build, launch Electron on a page with the default lists, write reports/smoke.json (opt-in, needs network)
 ```
 
-Verify changes with `yarn test`, `yarn typecheck`, `yarn lint`, `yarn format:check` and `yarn build`. The `verify` skill says when the opt-in runs are needed too.
+The `verify` skill says which checks a change needs, the opt-in runs included.
 
 ## Agent models
 
@@ -32,50 +32,17 @@ Verify changes with `yarn test`, `yarn typecheck`, `yarn lint`, `yarn format:che
 
 ## Layout
 
-```
-src/
-  index.ts            public exports (the only entry point)
-  engine.ts           Engine: loads the lists and the Public Suffix List, keeps them up to date, builds the engines
-  util.ts             toError, tryRegex, ownString, compactBuckets, isRecord
-  lists/              defaults.ts (DEFAULT_LISTS), manager.ts (ListManager: download, mirrors, expiry, HTTP validators,
-                      sub-lists), storage.ts (ListStorage, FileStorage, MemoryStorage), preprocessor.ts (!#if, !#else,
-                      !#endif, !#include and the environment they see)
-  parser/             index.ts (parseLine, parseInto, parseList and the counts), network.ts (network filters and their
-                      options), cosmetic.ts (cosmetic, scriptlet and HTML filters), selector.ts (selectors and procedural
-                      operators), hosts.ts (hostname lists), types.ts (the rules and their flags)
-  network/            engine.ts (NetworkEngine: block, redirect, rewrite and response decisions, badfilter),
-                      filterIndex.ts (rules filed by hostname, token and site), tokens.ts, pattern.ts (matching a rule),
-                      request.ts (what filters ask about a request), modifiers.ts (removeparam, urlskip, uritransform)
-  psl/                psl.ts (PublicSuffixList: registrable domains and entities)
-  cosmetic/           engine.ts (CosmeticEngine: a document's stylesheet, procedural filters, scriptlets and the
-                      response headers to drop)
-  content/            what runs in the page from the preload: preload.ts (the preload's entry), mainWorld.ts (the
-                      scriptlets, for the page's own world), cosmetics.ts (applies a document's cosmetics and asks for
-                      the generic ones), procedural.ts (runs procedural filters)
-  scriptlets/         index.ts (SCRIPTLETS, findScriptlet), runner.ts (runs a page's scriptlets), helpers.ts (what they
-                      share), types.ts, and the scriptlets by family: abort.ts, setConstant.ts, timers.ts, events.ts,
-                      dom/ (the document, cookies, storage), network/ (requests, responses and the data they carry,
-                      with jsonPath.ts)
-  resources/          index.ts (RESOURCES, findResource), binary.ts (GIF, PNG, MP3), documents.ts (HTML, VAST, VMAP),
-                      defusers.ts (stand-ins that are scriptlets too), ima.ts (the IMA SDK), surrogates.ts (the others)
-  electron/           blocker.ts (ElectronBlocker: enable and disable a session, the webRequest listeners, the scheme's
-                      handler, the IPC with the preload), channels.ts (the IPC channel names), scheme.ts (the scheme
-                      entry host apps register)
-test/
-  setup.ts            runs before every test file
-  helpers/            fetchStub.ts (a fetch that answers from a table and records requests), page.ts (a jsdom page that
-                      gets the bundled scriptlets, as a real page does), fakes.ts (what jsdom lacks: fetch, an XHR
-                      helper), electron.ts (fakes of Electron's session, protocol, webRequest and ipcMain)
-scripts/
-  lists/              yarn lists: index.ts (downloads and parses the default lists), report.ts (what it prints)
-  bench/              yarn bench: index.ts
-  build/              index.ts (writes dist/preload.cjs), bundle.ts (the scriptlets as one self-contained function, and
-                      the preload as one CommonJS file)
-  smoke/              yarn smoke: index.ts (launches Electron and prints the summary), main.mjs (what runs in
-                      Electron), summary.ts (the summary and the verdict)
-```
+- `src/index.ts`: the public exports, the only entry point
+- `src/engine.ts`: `Engine`, which loads the lists and the Public Suffix List, keeps them up to date and builds the engines
+- `src/lists/`, `src/parser/`: downloads, storage and `!#if`; the text of a list to rules
+- `src/network/`, `src/psl/`: request and response decisions; registrable domains
+- `src/cosmetic/`: what a document gets; `src/content/`: what runs in the page, from the preload
+- `src/scriptlets/`, `src/resources/`: the scriptlets and the redirect resources
+- `src/electron/`: `ElectronBlocker`, the IPC channels and the scheme
+- `test/`: setup, and `helpers/` (a stub `fetch`, a jsdom page, fakes of Electron)
+- `scripts/`: one folder per command, and `build/` (the preload and scriptlet bundles)
 
-`THIRD_PARTY_NOTICES.md` credits the documentation the library was written from and lists the services it downloads from. `tsconfig.json` covers `src/`, `test/`, `scripts/` and `vitest.config.ts` for the typecheck and type-aware lint; `tsconfig.build.json` extends it to emit `src/` only (it holds `rootDir`, and leaves out the tests). Generated or downloaded, don't edit: `dist/`, `coverage/`, `lists/`, `reports/`. The package ships only `dist/`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `README.md` and `package.json` (`files` in `package.json`).
+Generated or downloaded, don't edit: `dist/`, `coverage/`, `lists/`, `reports/`. The package ships only `dist/`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `README.md` and `package.json`.
 
 ## Topic rules
 
@@ -115,43 +82,30 @@ The library is MIT and must stay clean-room. Treat license compliance as part of
 - Keep `THIRD_PARTY_NOTICES.md` in sync: the documentation credited, the Services list when the library downloads from a new host, and the default lists with their licenses.
 - Keep `"license": "MIT"` in `package.json`.
 
-## Design
-
-What the Electron spike settled (Electron 45, against `https://music.youtube.com`):
-
-- **Scripts run at page start through a session preload.** A preload registered with `session.registerPreloadScript({ type: "frame", filePath })` runs in a sandboxed renderer with `contextIsolation`, gets its data synchronously from main with `ipcRenderer.sendSync`, and runs code in the page's main world with `contextBridge.executeInMainWorld({ func, args })` before any page script. A sandboxed preload can only `require("electron")`, so the preload ships as one self-contained CommonJS file.
-- **Redirect resources are served from a privileged custom scheme.** `webRequest.onBeforeRequest` answering `{ redirectURL: "data:..." }` fails for subresources (`ERR_UNSAFE_REDIRECT`). A redirect to a scheme registered with `standard`, `secure`, `supportFetchAPI`, `corsEnabled` and `bypassCSP` and served with `session.protocol.handle` loads. `bypassCSP` is required: without it a page's CSP blocks the redirected script.
-- **The host app registers the scheme.** `protocol.registerSchemesAsPrivileged` is app-wide, replaces what an earlier call registered, and must run before `ready`. The library exports its scheme entry for the host to pass along with its own, and never calls it.
-- **The library owns the `webRequest` listeners** of the sessions it blocks in: Electron keeps one listener per event per session, so a second `onBeforeRequest` replaces the first.
-
 ## Testing
 
 - Vitest. Tests sit next to the code as `*.test.ts`; shared fakes and helpers live in `test/`.
 - Tests never touch the network, and neither does CI. Rules in tests are written by hand in the documented syntax, never copied from a filter list.
 - `restoreMocks` and `unstubGlobals` are on: mocks and stubbed globals reset after each test.
 - `yarn test:coverage` has no thresholds: the scriptlets and the redirect resources run as text inside a jsdom page, where the coverage tool doesn't see them, so their numbers read low whatever the tests do.
-- `yarn lists`, `yarn bench` and `yarn smoke` are opt-in and need the network (`yarn bench` only the lists `yarn lists` downloaded). The `verify` skill says when each is due.
-- "Vitest failed to find the runner" in every suite means the working directory has a lowercase drive letter (`c:\`): run from `C:\…`.
 
 ## CI and releases
 
-- `ci.yml` (pull requests and `main`): Prettier check (Linux), lint, typecheck, tests and build, on Linux and Windows with Node 24. Linux runs the tests with coverage and uploads `coverage/` as an artifact. On pull requests, `commitlint` checks every commit message against `.commitlintrc`.
-- `publish.yml` runs on a `v<version>` tag matching `package.json`: format, lint, typecheck and tests, then `npm publish` through npm trusted publishing (no token; `prepublishOnly` builds) and a GitHub release with generated notes. Versions with a `-` (`0.2.0-beta.1`) publish under the `next` dist-tag and as a GitHub prerelease. A rerun skips what's already published.
+- `ci.yml` checks pull requests and `main` on Linux and Windows, and every commit message of a pull request.
+- `publish.yml` publishes to npm and GitHub when a `v<version>` tag is pushed. To release, use the `release` skill (`/release`).
 - The user sets up npm trusted publishing (package `@tokioapp/adblock`, repository `tokio-app/adblock`, workflow `publish.yml`). Releases publish directly, as the connector's do, not through `npm stage publish` (the user's call). Never push without asking.
-
-To release, use the `release` skill (`/release`).
 
 ## Conventions
 
 - Run `yarn format` on files you touch, and fix lint warnings in code you touch. Files use LF line endings.
-- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `feat!:`), enforced by a husky hook (commitlint, with lint-staged running oxlint and Prettier on staged files) and by CI on pull requests. Don't bypass hooks.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `feat!:`), enforced by a husky hook and by CI on pull requests. Don't bypass hooks.
 - No `Co-Authored-By` or "Generated with" lines in commits or PRs.
 - Pull requests: a Conventional Commits title, which is their line in the release notes, and the sections of `.github/pull_request_template.md`. Merge them with a merge commit, not a squash or rebase.
 - ESM with `NodeNext` resolution: relative imports end in `.js`. Type-only imports use `import type` (`verbatimModuleSyntax`).
 - Logs and errors are in English.
 - Respect inline `NOTE: DO NOT CHANGE` markers.
 - Inside a folder with a barrel `index`, import sibling files directly, never through the barrel, to avoid import cycles.
-- `npx fallow health` (also `dead-code`, `dupes`) reports import cycles, dead code and duplication. It reads `.fallowrc.json`.
+- `npx fallow health` (also `dead-code`, `dupes`) reports import cycles, dead code and duplication.
 - Never use `git stash`.
 
 Keep these stable; host apps depend on them:
@@ -167,18 +121,3 @@ Keep these stable; host apps depend on them:
 - Give each fact one home, and have other docs point to it. Change an existing line before you add one.
 - `AGENTS.md`, rules and skills are terse, with names and paths in backticks. `AGENTS.md` holds what crosses areas; one area's notes go in its rule. The README is plain English in the second person.
 - No history ("renamed from", "an earlier version") unless it stops a revert.
-
-## Milestones
-
-| #   | Milestone                     | Status |
-| --- | ----------------------------- | ------ |
-| 0   | Scaffold                      | done   |
-| 1   | Lists and parser              | done   |
-| 2   | Network engine                | done   |
-| 3   | Redirect resources            | done   |
-| 4   | Cosmetic engine               | done   |
-| 5   | Scriptlets                    | done   |
-| 6   | Electron integration          | done   |
-| 7   | Smoke run against a real page | done   |
-
-What the library leaves out is in each area's rule: the redirect resources that are guesses and `noop-1s.mp4` (`resources.md`), the scriptlets that aren't documented (`scriptlets.md`), what Electron can't apply (`lists-parser.md`), and no page for a blocked document (`electron.md`).

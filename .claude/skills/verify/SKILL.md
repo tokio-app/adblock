@@ -17,10 +17,10 @@ Run them from the repository root, the narrow ones first:
 2. `yarn typecheck` and `yarn lint`. Fix lint warnings in code you touched.
 3. Prettier: `yarn format:check` (CI runs it), and `yarn format` or `npx prettier --write <files>` to fix it.
 4. `yarn build`: it must emit `dist/index.js`, `dist/index.d.ts` and `dist/preload.cjs`. When the public API changed, read `dist/index.d.ts` to check it exports what it should.
-5. When the changed files call for them (all three need the network, so ask the user first):
-   - `yarn lists` when files under `src/lists/` or `src/parser/` changed. It downloads the default lists into `lists/` (gitignored) and prints how many rules of each kind parse and every unsupported syntax with its count. A change must not add a new kind of unsupported line.
+5. When the changed files call for them (`yarn lists` and `yarn smoke` need the network, so ask the user first):
+   - `yarn lists` when files under `src/lists/` or `src/parser/` changed. It prints how many rules of each kind parse and every unsupported syntax with its count. A change must not add a new kind of unsupported line.
    - `yarn bench` when files under `src/network/`, `src/cosmetic/` or `src/psl/` changed. It needs `yarn lists` to have run. Compare its load time, heap and requests per second with the numbers in `.claude/rules/network.md`.
-   - `yarn smoke` when files under `src/electron/`, `src/content/`, `src/scriptlets/` or `src/resources/` changed. It launches Electron against a real page and writes `reports/smoke.json`. Tests can't replace it: they never start Electron.
+   - `yarn smoke` when files under `src/electron/`, `src/content/`, `src/scriptlets/` or `src/resources/` changed. Tests never start Electron.
    - `npx fallow dead-code` after moving, renaming or deleting code.
    - `git ls-files --eol | grep w/crlf` after a script wrote files: the repo uses LF.
 

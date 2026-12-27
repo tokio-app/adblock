@@ -8,7 +8,7 @@ paths:
 
 # Scriptlets
 
-A scriptlet (`example.com##+js(name, arg, …)`) is a function that runs in the page's own world before the page's scripts. Each one is our own implementation of what the wiki's "Resources Library" page documents: its names, aliases, parameters and behavior. **Never look at how uBlock Origin or AdGuard wrote one** (the clean-room rule in `AGENTS.md`).
+A scriptlet (`example.com##+js(name, arg, …)`) is a function that runs in the page's own world before the page's scripts. Each one implements what the wiki's "Resources Library" page documents: names, aliases, parameters and behavior. **Never look at how uBlock Origin or AdGuard wrote one** (the clean-room rule in `AGENTS.md`).
 
 ## Where they run
 
