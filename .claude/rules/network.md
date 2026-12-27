@@ -46,4 +46,4 @@ paths:
 
 ## Measuring
 
-`yarn bench` (after `yarn lists`) builds the engine from `lists/` and prints the times, the heap and requests per second over made-up traffic; `--skip <list id>` leaves a list out. On the development machine, with the nine default lists (307,000 lines, 237,000 network rules): parse 400 ms, file 210 ms, 55 MB of heap with the cosmetic engine (40 MB without `urlhaus-1`), 100,000 requests a second. A change that makes one of these clearly worse needs a reason.
+`yarn bench` (after `yarn lists`) prints the build times, the heap and requests per second over made-up traffic; `--skip <list id>` leaves a list out. On the development machine, with the nine default lists (307,000 lines, 237,000 network rules): parse 400 ms, file 210 ms, 55 MB of heap with the cosmetic engine (40 MB without `urlhaus-1`), 100,000 requests a second. A change that makes one of these clearly worse needs a reason.

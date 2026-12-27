@@ -11,12 +11,12 @@ paths:
 ## What a document gets
 
 - `forDocument(hostname, switches)` gives the stylesheet, the procedural plans and the scriptlets. **Each selector is a CSS rule of its own**, so one the browser refuses only loses itself. That is also why the parser only checks a selector's balance, not that it is valid CSS.
-- Filters are filed under their hostnames, their entities (`shop.*`) and `*`; a document looks under its hostname, each parent and the same as entities (`keys`). A hostname written as a regular expression is tried on every document.
+- Filters are filed under their hostnames, their entities (`shop.*`) and `*`; a document looks under its hostname, each parent and the same as entities (`keys`).
 - An exception lifts the filter with the same body (`CosmeticRule.key`). A negated hostname (`a.example,~b.a.example##.ad`) is filed as an exception for that hostname, as the wiki's "Syntax quirks" say.
 - `*##selector` goes to every page like a generic filter: `generichide` lifts it, `specifichide` doesn't.
 - `elemhide` leaves only the scriptlets: they aren't cosmetic filtering.
 - A generic filter with a class or an id in it (`selectorKey`) is only sent when the page uses that class or id (`genericFor`); the page asks about each one once. The others (575 with the default lists, 36 kB of CSS) go to every document. A filter that is only a class or an id gets `:not(html):not(body)`, so it never hides the page itself.
-- A scriptlet is known by its own name: an exception written with an alias lifts it. `#@#+js()` lifts every scriptlet of a hostname. A `trusted-` scriptlet from an untrusted list is dropped and counted (`stats.untrustedScriptlets`), and so is a name without an implementation (`stats.unknownScriptlets`).
+- A scriptlet is known by its own name: an exception written with an alias lifts it. `#@#+js()` lifts every scriptlet of a hostname. A `trusted-` scriptlet from an untrusted list is dropped and counted (`stats.untrustedScriptlets`), and so is a name without an implementation.
 - With the nine default lists the cosmetic and scriptlet filters hold about 22 MB.
 
 ## In the page
